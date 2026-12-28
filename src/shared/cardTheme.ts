@@ -207,13 +207,19 @@ export const DEFAULT_CARD_THEME_CONFIG: CardThemeConfig = {
   customCss: '',
 };
 
+export type PopupThemePreset = CardThemePreset | 'card';
+
 export interface PopupThemeConfig extends CardThemePalette {
-  preset: CardThemePreset;
+  preset: PopupThemePreset;
   surfaceStyle: CardSurfaceStyle;
   fontFamily: CardThemeFont;
   radius: number;
   blurTranslation: boolean;
 }
+
+const VALID_POPUP_PRESETS = new Set<PopupThemePreset>([
+  'auto', 'card', 'charcoal', 'midnight', 'nord', 'forest', 'paper', 'sepia', 'snow', 'custom',
+]);
 
 export const DEFAULT_POPUP_THEME_CONFIG: PopupThemeConfig = {
   preset: 'auto',
@@ -226,11 +232,11 @@ export const DEFAULT_POPUP_THEME_CONFIG: PopupThemeConfig = {
 
 export function normalizePopupTheme(raw?: Partial<PopupThemeConfig> | null): PopupThemeConfig {
   const src = raw && typeof raw === 'object' ? raw : {};
-  const presetCandidate = typeof src.preset === 'string' ? (src.preset as CardThemePreset) : 'auto';
-  const preset: CardThemePreset = VALID_PRESETS.has(presetCandidate) ? presetCandidate : 'auto';
+  const presetCandidate = typeof src.preset === 'string' ? (src.preset as PopupThemePreset) : 'auto';
+  const preset: PopupThemePreset = VALID_POPUP_PRESETS.has(presetCandidate) ? presetCandidate : 'auto';
   const surfaceCandidate = typeof src.surfaceStyle === 'string' ? (src.surfaceStyle as CardSurfaceStyle) : 'carded';
   const surfaceStyle: CardSurfaceStyle = VALID_SURFACES.has(surfaceCandidate) ? surfaceCandidate : 'carded';
-  const basePalette = preset !== 'auto' && preset !== 'custom'
+  const basePalette = preset !== 'auto' && preset !== 'card' && preset !== 'custom'
     ? CARD_THEME_PRESETS[preset]
     : CARD_THEME_PRESETS.paper;
 
@@ -252,12 +258,42 @@ export function normalizePopupTheme(raw?: Partial<PopupThemeConfig> | null): Pop
   };
 }
 
+export function resolveEffectivePopupTheme(
+  popupTheme?: Partial<PopupThemeConfig> | null,
+  cardTheme?: Partial<CardThemeConfig> | null,
+): { config: PopupThemeConfig; followsCard: boolean } {
+  const normalized = normalizePopupTheme(popupTheme);
+  if (normalized.preset !== 'card') {
+    return { config: normalized, followsCard: false };
+  }
+  const card = normalizeCardTheme(cardTheme);
+  return {
+    followsCard: true,
+    config: {
+      preset: card.preset,
+      cardBg: card.cardBg,
+      surfaceBg: card.surfaceBg,
+      border: card.border,
+      textPrimary: card.textPrimary,
+      textMuted: card.textMuted,
+      accent: card.accent,
+      translationColor: card.translationColor,
+      exampleBg: card.exampleBg,
+      badgePosBg: card.badgePosBg,
+      surfaceStyle: card.surfaceStyle,
+      fontFamily: card.fontFamily,
+      radius: card.radius,
+      blurTranslation: card.blurTranslation,
+    },
+  };
+}
+
 export function resolvePopupThemeMode(
   raw: PopupThemeConfig,
   systemResolved: 'light' | 'dark',
 ): 'light' | 'dark' {
   const c = normalizePopupTheme(raw);
-  if (c.preset === 'auto') return systemResolved;
+  if (c.preset === 'auto' || c.preset === 'card') return systemResolved;
   return isLightPalette(c) ? 'light' : 'dark';
 }
 
@@ -281,7 +317,7 @@ export function buildPopupThemeStyleVars(
     '--font-sans': fontStack,
   };
 
-  if (c.preset === 'auto') {
+  if (c.preset === 'auto' || c.preset === 'card') {
     return shared;
   }
 
@@ -290,6 +326,7 @@ export function buildPopupThemeStyleVars(
       {
         ...DEFAULT_CARD_THEME_CONFIG,
         ...c,
+        preset: c.preset,
       },
       systemResolved,
     ),

@@ -434,6 +434,7 @@ class ODHShadowFrontend {
         dictSelected={this.options?.dictSelected ?? ''}
         resolvedTheme={this.resolvedTheme}
         popupTheme={this.options?.popupTheme}
+        cardTheme={this.options?.cardTheme}
         monolingual={String(this.options?.monolingual ?? '0') === '1'}
         showAnki={this.services !== 'none' && this.services !== ''}
         ankiConnected={this.ankiConnected}

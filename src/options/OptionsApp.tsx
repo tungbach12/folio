@@ -266,7 +266,7 @@ export function OptionsApp() {
         </div>
       </header>
 
-      <main class={`${styles.main} ${section === 'anki' ? styles.mainWide : section === 'general' ? styles.mainDashboard : ''}`}>
+      <main class={`${styles.main} ${section === 'anki' || section === 'appearance' ? styles.mainWide : section === 'general' ? styles.mainDashboard : ''}`}>
         <header class={styles.pageHeader}>
           <div>
             <h1 class={styles.pageTitle}>{activeNav.label}</h1>

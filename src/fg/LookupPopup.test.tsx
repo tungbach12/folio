@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/preact';
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_POPUP_THEME_CONFIG } from '../shared/cardTheme';
+import { DEFAULT_CARD_THEME_CONFIG, DEFAULT_POPUP_THEME_CONFIG } from '../shared/cardTheme';
 import { LookupPopup, type LookupPopupProps } from './LookupPopup';
 import { sanitizeDictHtml } from './NoteShadow';
 
@@ -178,6 +178,41 @@ describe('LookupPopup', () => {
     expect(root.getAttribute('data-surface')).toBe('soft');
     expect(root.getAttribute('data-blur')).toBe('true');
     expect(root.getAttribute('data-theme')).toBe('light');
+  });
+
+  it('follows Card Studio theme only when popupTheme preset is set to card', () => {
+    const customCard = {
+      ...DEFAULT_CARD_THEME_CONFIG,
+      preset: 'nord' as const,
+      cardBg: '#242933',
+      surfaceBg: '#2e3440',
+      surfaceStyle: 'editorial' as const,
+      radius: 8,
+      blurTranslation: true,
+    };
+
+    const autoRender = render(<LookupPopup {...baseProps({ cardTheme: customCard })} />);
+    const autoCard = autoRender.container.querySelector('.card') as HTMLElement;
+    expect(autoCard.getAttribute('data-surface')).toBe('carded');
+    expect(autoCard.style.getPropertyValue('--bg-canvas')).toBe('');
+    autoRender.unmount();
+
+    const followRender = render(
+      <LookupPopup
+        {...baseProps({
+          cardTheme: customCard,
+          popupTheme: { ...DEFAULT_POPUP_THEME_CONFIG, preset: 'card' },
+        })}
+      />,
+    );
+    const followCard = followRender.container.querySelector('.card') as HTMLElement;
+    expect(followCard.getAttribute('data-surface')).toBe('editorial');
+    expect(followCard.style.getPropertyValue('--bg-canvas')).toBe('#242933');
+    expect(followCard.style.getPropertyValue('--radius-lg')).toBe('8px');
+    const followRoot = followRender.container.querySelector('.defContent')?.shadowRoot?.querySelector('.def-root') as HTMLElement;
+    expect(followRoot.getAttribute('data-surface')).toBe('editorial');
+    expect(followRoot.getAttribute('data-blur')).toBe('true');
+    expect(followRoot.getAttribute('data-theme')).toBe('dark');
   });
 
   it('sanitizes active HTML from dictionary definitions while preserving markup', () => {
