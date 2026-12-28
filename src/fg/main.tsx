@@ -8,7 +8,7 @@ import type { NoteDef, ODHOptions, PopupSize, ResolvedTheme } from '../shared/ty
 import { formatContextForAnki, stripContextHtml } from './context';
 import lookupCss from './lookup.css?inline';
 import { type AddNoteState, LookupPopup, type PopupPhase } from './LookupPopup';
-import { rangeFromPoint } from './range';
+import { type AnchorRect, captureAnchorRect, clampPopupPosition, computePopupPlacement } from './position';
 import { getSentence, isEmpty, isValidElement, selectedText } from './text';
 
 interface Point {
@@ -34,6 +34,8 @@ class ODHShadowFrontend {
   private visible = false;
   private pinned = false;
   private position: Point = { x: 16, y: 16 };
+  private anchorRect: AnchorRect | null = null;
+  private userDragged = false;
   private dragOffset: Point | null = null;
 
   private phase: PopupPhase = 'loading';
@@ -50,7 +52,7 @@ class ODHShadowFrontend {
   constructor() {
     window.addEventListener('mousemove', (e) => this.onMouseMove(e));
     window.addEventListener('mousedown', (e) => this.onMouseDown(e));
-    window.addEventListener('dblclick', () => this.onDoubleClick());
+    window.addEventListener('dblclick', (e) => this.onDoubleClick(e));
     window.addEventListener('keydown', (e) => this.onKeyDown(e));
     document.addEventListener('selectionchange', () => this.onSelectionChange());
     chrome.runtime.onMessage.addListener((req, _sender, callback) => this.onRuntimeMessage(req, callback));
@@ -107,14 +109,16 @@ class ODHShadowFrontend {
   }
 
   private onMouseDown(e: MouseEvent): void {
-    if (!this.visible || this.pinned) return;
     if (this.host && (e.target === this.host || e.composedPath().includes(this.host))) {
       return;
     }
+    this.point = { x: e.clientX, y: e.clientY };
+    if (!this.visible || this.pinned) return;
     this.hide();
   }
 
-  private onDoubleClick(): void {
+  private onDoubleClick(e: MouseEvent): void {
+    this.point = { x: e.clientX, y: e.clientY };
     if (!this.enabled || !this.mouseselection || !isValidElement()) return;
     if (this.timeout) {
       clearTimeout(this.timeout);
@@ -167,6 +171,7 @@ class ODHShadowFrontend {
     window.addEventListener('pointerup', () => this.stopDrag());
     window.addEventListener('pointermove', (e) => {
       if (!this.dragOffset) return;
+      this.userDragged = true;
       this.position = this.clampPosition({
         x: e.clientX - this.dragOffset.x,
         y: e.clientY - this.dragOffset.y,
@@ -186,35 +191,37 @@ class ODHShadowFrontend {
     return POPUP_WIDTH_PX[size] ?? POPUP_WIDTH_PX.comfortable;
   }
 
-  private clampPosition(pos: Point): Point {
-    const width = this.getPopupWidth();
-    const maxX = Math.max(8, window.innerWidth - width - 8);
-    const maxY = Math.max(8, window.innerHeight - 120);
+  private getPopupSize(): { width: number; height: number } {
+    const fallbackWidth = this.getPopupWidth();
+    if (!this.host || !this.visible) {
+      return { width: fallbackWidth, height: 320 };
+    }
+    const rect = this.host.getBoundingClientRect();
     return {
-      x: Math.min(Math.max(8, pos.x), maxX),
-      y: Math.min(Math.max(8, pos.y), maxY),
+      width: rect.width > 0 ? rect.width : fallbackWidth,
+      height: rect.height > 0 ? rect.height : 320,
     };
   }
 
-  private computeAnchorPosition(): Point {
-    if (this.pinned && this.visible) return this.position;
-    if (!this.point) return { x: 16, y: 16 };
-    const rect = rangeFromPoint(this.point)?.getBoundingClientRect();
-    const width = this.getPopupWidth();
-    const estimatedHeight = 320;
-    const baseLeft = rect ? rect.left : this.point.x;
-    const baseBottom = rect ? rect.bottom + 8 : this.point.y + 16;
-    const baseTop = rect ? rect.top - estimatedHeight - 8 : this.point.y - estimatedHeight - 16;
+  private clampPosition(pos: Point): Point {
+    return clampPopupPosition(pos, this.getPopupSize(), {
+      width: window.innerWidth,
+      height: window.innerHeight,
+    });
+  }
 
-    let x = baseLeft;
-    if (x + width > window.innerWidth - 8) {
-      x = window.innerWidth - width - 8;
+  private repositionToAnchor(): void {
+    if (!this.host || !this.visible) return;
+    if (this.pinned || this.userDragged) {
+      this.position = this.clampPosition(this.position);
+      this.updateHostPosition();
+      return;
     }
-    let y = baseBottom;
-    if (y + estimatedHeight > window.innerHeight - 8 && baseTop > 8) {
-      y = baseTop;
-    }
-    return this.clampPosition({ x, y });
+    this.position = computePopupPlacement(this.anchorRect, this.getPopupSize(), {
+      width: window.innerWidth,
+      height: window.innerHeight,
+    });
+    this.updateHostPosition();
   }
 
   private updateHostPosition(): void {
@@ -268,8 +275,14 @@ class ODHShadowFrontend {
     this.errorMessage = undefined;
     this.addStates = {};
 
-    if (!this.pinned || !this.visible) {
-      this.position = this.computeAnchorPosition();
+    if (!forceShow && (!this.pinned || !this.visible)) {
+      this.anchorRect = captureAnchorRect(this.point);
+      this.userDragged = false;
+      this.position = computePopupPlacement(
+        this.anchorRect,
+        { width: this.getPopupWidth(), height: 320 },
+        { width: window.innerWidth, height: window.innerHeight },
+      );
     }
 
     if (this.loadingTimer) clearTimeout(this.loadingTimer);
@@ -412,6 +425,7 @@ class ODHShadowFrontend {
     this.visible = true;
     this.updateHostPosition();
     this.renderPopup();
+    this.repositionToAnchor();
   }
 
   private hide(): void {
@@ -420,6 +434,7 @@ class ODHShadowFrontend {
       this.loadingTimer = null;
     }
     this.visible = false;
+    this.userDragged = false;
     this.updateHostPosition();
   }
 
