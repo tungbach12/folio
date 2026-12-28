@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/preact';
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_CARD_THEME_CONFIG } from '../shared/cardTheme';
+import { DEFAULT_POPUP_THEME_CONFIG } from '../shared/cardTheme';
 import { LookupPopup, type LookupPopupProps } from './LookupPopup';
 import { sanitizeDictHtml } from './NoteShadow';
 
@@ -144,17 +144,36 @@ describe('LookupPopup', () => {
     expect(vi.classList.contains('hidden')).toBe(false);
   });
 
-  it('syncs Card Studio theme, surface style, and blur into the lookup popup', () => {
+  it('defaults Lookup Popup to auto/carded independently of Card Studio and applies custom popupTheme', () => {
+    const defaultRender = render(<LookupPopup {...baseProps({ resolvedTheme: 'dark' })} />);
+    const defaultCard = defaultRender.container.querySelector('.card') as HTMLElement;
+    expect(defaultCard.getAttribute('data-surface')).toBe('carded');
+    expect(defaultCard.style.getPropertyValue('--bg-canvas')).toBe('');
+    expect(defaultCard.style.getPropertyValue('--radius-lg')).toBe('10px');
+    const defaultRoot = defaultRender.container.querySelector('.defContent')?.shadowRoot?.querySelector('.def-root') as HTMLElement;
+    expect(defaultRoot.getAttribute('data-theme')).toBe('dark');
+    expect(defaultRoot.getAttribute('data-blur')).toBeNull();
+    defaultRender.unmount();
+
     const { container } = render(
       <LookupPopup
         {...baseProps({
-          cardTheme: { ...DEFAULT_CARD_THEME_CONFIG, blurTranslation: true },
+          popupTheme: {
+            ...DEFAULT_POPUP_THEME_CONFIG,
+            preset: 'paper',
+            surfaceStyle: 'soft',
+            radius: 10,
+            blurTranslation: true,
+          },
         })}
       />,
     );
     const card = container.querySelector('.card') as HTMLElement;
     expect(card.getAttribute('data-surface')).toBe('soft');
     expect(card.style.getPropertyValue('--bg-canvas')).toBe('#f5f1ea');
+    expect(card.style.getPropertyValue('--radius-lg')).toBe('10px');
+    expect(card.style.getPropertyValue('--radius-md')).toBe('8px');
+    expect(card.style.getPropertyValue('--radius-sm')).toBe('6px');
     const root = container.querySelector('.defContent')?.shadowRoot?.querySelector('.def-root') as HTMLElement;
     expect(root.getAttribute('data-surface')).toBe('soft');
     expect(root.getAttribute('data-blur')).toBe('true');

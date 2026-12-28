@@ -1,9 +1,9 @@
 import { useState } from 'preact/hooks';
 import {
-  buildCardThemeStyleVars,
-  type CardThemeConfig,
-  normalizeCardTheme,
-  resolveCardThemePalette,
+  buildPopupThemeStyleVars,
+  normalizePopupTheme,
+  type PopupThemeConfig,
+  resolvePopupThemeMode,
 } from '../shared/cardTheme';
 import { t } from '../shared/i18n';
 import {
@@ -42,7 +42,7 @@ export interface LookupPopupProps {
   dicts: DictInfo[];
   dictSelected: string;
   resolvedTheme: ResolvedTheme;
-  cardTheme?: CardThemeConfig;
+  popupTheme?: PopupThemeConfig;
   monolingual: boolean;
   showAnki: boolean;
   ankiConnected: boolean;
@@ -69,7 +69,7 @@ export function LookupPopup({
   dicts,
   dictSelected,
   resolvedTheme,
-  cardTheme,
+  popupTheme,
   monolingual,
   showAnki,
   ankiConnected,
@@ -100,19 +100,17 @@ export function LookupPopup({
   const isContextInvalidated =
     phase === 'error' && /extension context invalidated/i.test(errorMessage ?? '');
 
-  const normalizedCardTheme = cardTheme ? normalizeCardTheme(cardTheme) : null;
-  const effectiveTheme = normalizedCardTheme
-    ? resolveCardThemePalette(normalizedCardTheme, resolvedTheme).resolvedMode
-    : resolvedTheme;
+  const normalizedPopupTheme = normalizePopupTheme(popupTheme);
+  const effectiveTheme = resolvePopupThemeMode(normalizedPopupTheme, resolvedTheme);
   const cardStyleVars: Record<string, string> = {
     '--popup-width': `${widthPx}px`,
-    ...(normalizedCardTheme ? buildCardThemeStyleVars(normalizedCardTheme, resolvedTheme) : {}),
+    ...buildPopupThemeStyleVars(normalizedPopupTheme, resolvedTheme),
   };
 
   return (
     <div
       class="card"
-      data-surface={normalizedCardTheme?.surfaceStyle ?? 'carded'}
+      data-surface={normalizedPopupTheme.surfaceStyle}
       role="dialog"
       aria-label={expression || t('appName')}
       style={cardStyleVars}
@@ -246,8 +244,8 @@ export function LookupPopup({
                           css={note.css}
                           html={definition}
                           theme={effectiveTheme}
-                          surfaceStyle={normalizedCardTheme?.surfaceStyle}
-                          blurTranslation={normalizedCardTheme?.blurTranslation}
+                          surfaceStyle={normalizedPopupTheme.surfaceStyle}
+                          blurTranslation={normalizedPopupTheme.blurTranslation}
                           monolingual={monolingual}
                           onPlaySound={onPlaySound}
                           title={t('fgToggleTranslationHint')}

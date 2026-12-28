@@ -1,4 +1,4 @@
-import type { CardThemeConfig } from './cardTheme';
+import type { CardThemeConfig, PopupThemeConfig } from './cardTheme';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
@@ -43,6 +43,7 @@ export interface ODHOptions {
   dictNamelist: DictInfo[];
   theme: ThemeMode;
   popupSize: PopupSize;
+  popupTheme?: PopupThemeConfig;
   cardTheme?: CardThemeConfig;
   cardCssBackup?: Record<string, string>;
   [key: string]: unknown;

@@ -217,7 +217,7 @@
     },
 
     "appearanceThemeTitle": { "message": "Theme" },
-    "appearanceThemeDesc": { "message": "Choose how Folio adapts its paper surfaces across the popup, options, and lookup card." },
+    "appearanceThemeDesc": { "message": "Choose how Folio adapts its paper surfaces across the quick menu, options, and Auto lookup popup." },
     "themeSystem": { "message": "System" },
     "themeSystemDesc": { "message": "Match device preference" },
     "themeLight": { "message": "Light" },
@@ -226,6 +226,8 @@
     "themeDarkDesc": { "message": "Warm charcoal ink" },
     "appearancePopupSizeTitle": { "message": "Lookup Popup Width" },
     "appearancePopupSizeDesc": { "message": "Adjust the reading width and spacing of the in-page dictionary card." },
+    "appearancePopupThemeTitle": { "message": "Lookup Popup Theme" },
+    "appearancePopupThemeDesc": { "message": "Customize the in-page lookup popup independently from Anki Card Studio. Defaults to Auto." },
     "sizeCompact": { "message": "Compact" },
     "sizeComfortable": { "message": "Comfortable" },
     "sizeLarge": { "message": "Large" },

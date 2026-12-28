@@ -202,14 +202,103 @@ export const DEFAULT_CARD_THEME_CONFIG: CardThemeConfig = {
   ipaFont: 'same',
   fontSize: 15,
   lineHeight: 1.6,
-  radius: 18,
+  radius: 10,
   blurTranslation: false,
   customCss: '',
 };
 
+export interface PopupThemeConfig extends CardThemePalette {
+  preset: CardThemePreset;
+  surfaceStyle: CardSurfaceStyle;
+  fontFamily: CardThemeFont;
+  radius: number;
+  blurTranslation: boolean;
+}
+
+export const DEFAULT_POPUP_THEME_CONFIG: PopupThemeConfig = {
+  preset: 'auto',
+  ...CARD_THEME_PRESETS.paper,
+  surfaceStyle: 'carded',
+  fontFamily: 'sans',
+  radius: 10,
+  blurTranslation: false,
+};
+
+export function normalizePopupTheme(raw?: Partial<PopupThemeConfig> | null): PopupThemeConfig {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const presetCandidate = typeof src.preset === 'string' ? (src.preset as CardThemePreset) : 'auto';
+  const preset: CardThemePreset = VALID_PRESETS.has(presetCandidate) ? presetCandidate : 'auto';
+  const surfaceCandidate = typeof src.surfaceStyle === 'string' ? (src.surfaceStyle as CardSurfaceStyle) : 'carded';
+  const surfaceStyle: CardSurfaceStyle = VALID_SURFACES.has(surfaceCandidate) ? surfaceCandidate : 'carded';
+  const basePalette = preset !== 'auto' && preset !== 'custom'
+    ? CARD_THEME_PRESETS[preset]
+    : CARD_THEME_PRESETS.paper;
+
+  return {
+    preset,
+    surfaceStyle,
+    cardBg: pickColor(src.cardBg, basePalette.cardBg),
+    surfaceBg: pickColor(src.surfaceBg, basePalette.surfaceBg),
+    border: pickColor(src.border, basePalette.border),
+    textPrimary: pickColor(src.textPrimary, basePalette.textPrimary),
+    textMuted: pickColor(src.textMuted, basePalette.textMuted),
+    accent: pickColor(src.accent, basePalette.accent),
+    translationColor: pickColor(src.translationColor, basePalette.translationColor),
+    exampleBg: pickColor(src.exampleBg, basePalette.exampleBg),
+    badgePosBg: pickColor(src.badgePosBg, basePalette.badgePosBg),
+    fontFamily: src.fontFamily === 'serif' ? 'serif' : 'sans',
+    radius: Math.round(clampNumber(src.radius, 0, 20, DEFAULT_POPUP_THEME_CONFIG.radius)),
+    blurTranslation: Boolean(src.blurTranslation),
+  };
+}
+
+export function resolvePopupThemeMode(
+  raw: PopupThemeConfig,
+  systemResolved: 'light' | 'dark',
+): 'light' | 'dark' {
+  const c = normalizePopupTheme(raw);
+  if (c.preset === 'auto') return systemResolved;
+  return isLightPalette(c) ? 'light' : 'dark';
+}
+
+export function buildPopupThemeStyleVars(
+  raw: PopupThemeConfig,
+  systemResolved: 'light' | 'dark',
+): Record<string, string> {
+  const c = normalizePopupTheme(raw);
+  const effectiveRadius = c.surfaceStyle === 'crisp' || c.surfaceStyle === 'terminal' ? 0 : c.radius;
+  const innerRadius = c.surfaceStyle === 'crisp' || c.surfaceStyle === 'terminal'
+    ? 0
+    : Math.max(0, Math.min(effectiveRadius - 2, 8));
+  const fontStack = c.fontFamily === 'serif'
+    ? "'Iowan Old Style', 'Palatino Linotype', Georgia, 'Noto Serif', serif"
+    : "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+
+  const shared: Record<string, string> = {
+    '--radius-lg': `${effectiveRadius}px`,
+    '--radius-md': `${innerRadius}px`,
+    '--radius-sm': `${Math.max(0, Math.min(innerRadius - 2, 6))}px`,
+    '--font-sans': fontStack,
+  };
+
+  if (c.preset === 'auto') {
+    return shared;
+  }
+
+  return {
+    ...buildCardThemeStyleVars(
+      {
+        ...DEFAULT_CARD_THEME_CONFIG,
+        ...c,
+      },
+      systemResolved,
+    ),
+    ...shared,
+  };
+}
+
 /**
- * Computes inline CSS custom properties so the webpage Lookup Popup mirrors
- * the user's Anki Card Studio theme, surface style, font, and radius.
+ * Computes inline CSS custom properties for card-theme previews/surfaces.
  */
 export function resolveCardThemePalette(
   raw: CardThemeConfig,
@@ -236,14 +325,10 @@ export function buildCardThemeStyleVars(
   const light = resolvedMode === 'light';
   const effectiveRadius = c.surfaceStyle === 'crisp' || c.surfaceStyle === 'terminal'
     ? 0
-    : c.surfaceStyle === 'soft'
-      ? Math.max(c.radius, 18)
-      : c.radius;
+    : c.radius;
   const innerRadius = c.surfaceStyle === 'crisp' || c.surfaceStyle === 'terminal'
     ? 0
-    : c.surfaceStyle === 'soft'
-      ? 14
-      : Math.max(0, Math.min(effectiveRadius, 10));
+    : Math.max(0, Math.min(effectiveRadius - 2, 8));
   const fontStack = c.fontFamily === 'serif'
     ? "'Iowan Old Style', 'Palatino Linotype', Georgia, 'Noto Serif', serif"
     : "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
@@ -265,7 +350,7 @@ export function buildCardThemeStyleVars(
     '--accent-contrast': light ? '#ffffff' : '#14191f',
     '--radius-lg': `${effectiveRadius}px`,
     '--radius-md': `${innerRadius}px`,
-    '--radius-sm': `${Math.min(innerRadius, 8)}px`,
+    '--radius-sm': `${Math.max(0, Math.min(innerRadius - 2, 6))}px`,
     '--font-sans': fontStack,
     '--font-ipa': ipaFontStack,
     '--folio-card-bg': p.cardBg,
@@ -435,14 +520,10 @@ export function buildCardCss(raw: CardThemeConfig): string {
     : fontStack;
   const effectiveRadius = c.surfaceStyle === 'crisp' || c.surfaceStyle === 'terminal'
     ? 0
-    : c.surfaceStyle === 'soft'
-      ? Math.max(c.radius, 18)
-      : c.radius;
+    : c.radius;
   const innerRadius = c.surfaceStyle === 'crisp' || c.surfaceStyle === 'terminal'
     ? 0
-    : c.surfaceStyle === 'soft'
-      ? 14
-      : Math.max(0, Math.min(effectiveRadius, 10));
+    : Math.max(0, Math.min(effectiveRadius - 2, 8));
 
   const rootPalette = c.preset === 'auto' ? CARD_THEME_PRESETS.paper : c;
   const rootLight = isLightPalette(rootPalette);

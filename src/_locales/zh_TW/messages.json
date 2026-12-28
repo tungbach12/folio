@@ -217,7 +217,7 @@
     },
 
     "appearanceThemeTitle": { "message": "外觀主題" },
-    "appearanceThemeDesc": { "message": "選擇工具列彈窗、設定頁與網頁查詞卡片的紙感配色。" },
+    "appearanceThemeDesc": { "message": "選擇工具列彈窗、設定頁及「自動」查詞彈窗的紙感配色。" },
     "themeSystem": { "message": "跟隨系統" },
     "themeSystemDesc": { "message": "自動符合系統深淺色" },
     "themeLight": { "message": "淺色" },
@@ -226,6 +226,8 @@
     "themeDarkDesc": { "message": "柔和炭黑夜讀" },
     "appearancePopupSizeTitle": { "message": "查詞卡片寬度" },
     "appearancePopupSizeDesc": { "message": "調整網頁內查詞彈窗的閱讀寬度與留白。" },
+    "appearancePopupThemeTitle": { "message": "查詞彈窗主題" },
+    "appearancePopupThemeDesc": { "message": "獨立於 Anki 卡片工作室自訂網頁查詞彈窗配色與樣式，預設為自動。" },
     "sizeCompact": { "message": "緊湊" },
     "sizeComfortable": { "message": "舒適" },
     "sizeLarge": { "message": "寬敞" },

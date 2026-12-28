@@ -217,7 +217,7 @@
     },
 
     "appearanceThemeTitle": { "message": "外观主题" },
-    "appearanceThemeDesc": { "message": "选择工具栏弹窗、设置页和网页查词卡片的纸感配色。" },
+    "appearanceThemeDesc": { "message": "选择工具栏弹窗、设置页及「自动」查词弹窗的纸感配色。" },
     "themeSystem": { "message": "跟随系统" },
     "themeSystemDesc": { "message": "自动匹配系统深浅色" },
     "themeLight": { "message": "浅色" },
@@ -226,6 +226,8 @@
     "themeDarkDesc": { "message": "柔和炭黑夜读" },
     "appearancePopupSizeTitle": { "message": "查词卡片宽度" },
     "appearancePopupSizeDesc": { "message": "调整网页内查词弹窗的阅读宽度与留白。" },
+    "appearancePopupThemeTitle": { "message": "查词弹窗主题" },
+    "appearancePopupThemeDesc": { "message": "独立于 Anki 卡片工作室自定义网页查词弹窗配色与样式，默认为自动。" },
     "sizeCompact": { "message": "紧凑" },
     "sizeComfortable": { "message": "舒适" },
     "sizeLarge": { "message": "宽敞" },
