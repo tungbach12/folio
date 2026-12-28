@@ -1,0 +1,142 @@
+:root,
+:host,
+[data-theme='light'],
+:host([data-theme='light']) {
+  color-scheme: light;
+
+  --bg-canvas: #f5f1ea;
+  --bg-surface: #fffdf9;
+  --bg-subtle: #ede7dc;
+  --bg-muted: #e3dcd0;
+  --bg-elevated: #ffffff;
+
+  --border-subtle: #e2dbd0;
+  --border-strong: #c9c0b1;
+
+  --text-primary: #1f2428;
+  --text-secondary: #535c66;
+  --text-muted: #767f89;
+
+  --accent: #224b70;
+  --accent-hover: #193956;
+  --accent-soft: rgba(34, 75, 112, 0.1);
+  --accent-ring: rgba(34, 75, 112, 0.32);
+  --accent-contrast: #ffffff;
+
+  --status-ok: #2c6e49;
+  --status-ok-bg: rgba(44, 110, 73, 0.11);
+  --status-warn: #946017;
+  --status-warn-bg: rgba(148, 96, 23, 0.12);
+  --status-error: #a53838;
+  --status-error-bg: rgba(165, 56, 56, 0.11);
+
+  --shadow-sm: 0 1px 2px rgba(28, 24, 18, 0.06);
+  --shadow-md: 0 6px 20px rgba(28, 24, 18, 0.08), 0 1px 3px rgba(28, 24, 18, 0.05);
+  --shadow-popup: 0 18px 46px rgba(24, 20, 15, 0.18), 0 4px 12px rgba(24, 20, 15, 0.08);
+
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Noto Serif', Georgia, 'Songti SC', 'STSong', serif;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --transition-fast: 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-med: 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']),
+  :host(:not([data-theme='light'])) {
+    color-scheme: dark;
+
+    --bg-canvas: #191715;
+    --bg-surface: #221f1c;
+    --bg-subtle: #2b2723;
+    --bg-muted: #35302b;
+    --bg-elevated: #282420;
+
+    --border-subtle: #332e29;
+    --border-strong: #4a433b;
+
+    --text-primary: #efeae0;
+    --text-secondary: #bbb3a6;
+    --text-muted: #8f8679;
+
+    --accent: #7fa7ce;
+    --accent-hover: #98badd;
+    --accent-soft: rgba(127, 167, 206, 0.16);
+    --accent-ring: rgba(127, 167, 206, 0.42);
+    --accent-contrast: #14191f;
+
+    --status-ok: #71c093;
+    --status-ok-bg: rgba(113, 192, 147, 0.14);
+    --status-warn: #e2b166;
+    --status-warn-bg: rgba(226, 177, 102, 0.14);
+    --status-error: #e48989;
+    --status-error-bg: rgba(228, 137, 137, 0.14);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.32);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38), 0 1px 3px rgba(0, 0, 0, 0.25);
+    --shadow-popup: 0 22px 54px rgba(0, 0, 0, 0.56), 0 4px 14px rgba(0, 0, 0, 0.34);
+  }
+}
+
+[data-theme='dark'],
+:host([data-theme='dark']) {
+  color-scheme: dark;
+
+  --bg-canvas: #191715;
+  --bg-surface: #221f1c;
+  --bg-subtle: #2b2723;
+  --bg-muted: #35302b;
+  --bg-elevated: #282420;
+
+  --border-subtle: #332e29;
+  --border-strong: #4a433b;
+
+  --text-primary: #efeae0;
+  --text-secondary: #bbb3a6;
+  --text-muted: #8f8679;
+
+  --accent: #7fa7ce;
+  --accent-hover: #98badd;
+  --accent-soft: rgba(127, 167, 206, 0.16);
+  --accent-ring: rgba(127, 167, 206, 0.42);
+  --accent-contrast: #14191f;
+
+  --status-ok: #71c093;
+  --status-ok-bg: rgba(113, 192, 147, 0.14);
+  --status-warn: #e2b166;
+  --status-warn-bg: rgba(226, 177, 102, 0.14);
+  --status-error: #e48989;
+  --status-error-bg: rgba(228, 137, 137, 0.14);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38), 0 1px 3px rgba(0, 0, 0, 0.25);
+  --shadow-popup: 0 22px 54px rgba(0, 0, 0, 0.56), 0 4px 14px rgba(0, 0, 0, 0.34);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

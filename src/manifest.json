@@ -1,0 +1,52 @@
+{
+    "manifest_version": 3,
+    "name": "__MSG_appName__",
+    "version": "1.1.0",
+    "default_locale": "en",
+    "description": "__MSG_appDesc__",
+    "icons": {
+        "16": "img/icon16.png",
+        "48": "img/icon48.png",
+        "128": "img/icon128.png"
+    },
+    "action": {
+        "default_icon": {
+            "19": "img/icon19.png",
+            "38": "img/icon38.png"
+        },
+        "default_popup": "bg/popup.html"
+    },
+    "author": "tungbach12 (based on ODH by Zhenyu Huang)",
+    "background": {
+        "service_worker": "bg/js/serviceworker.js",
+        "type": "module"
+    },
+    "content_scripts": [
+        {
+            "matches": [
+                "*://*/*",
+                "file://*/*"
+            ],
+            "js": [
+                "fg/js/frontend.js"
+            ]
+        }
+    ],
+    "minimum_chrome_version": "110.0.0.0",
+    "options_ui": {
+        "page": "bg/options.html",
+        "open_in_tab": true
+    },
+    "permissions": [
+        "offscreen",
+        "storage"
+    ],
+    "commands": {
+        "enabled": {
+            "suggested_key": {
+                "default": "Alt+Q"
+            },
+            "description": "__MSG_lblEnabled__"
+        }
+    }
+}
