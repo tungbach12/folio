@@ -253,7 +253,7 @@
 .def-root[data-surface='soft'] ul.sents {
   background: var(--folio-sent-bg, rgba(34, 75, 112, 0.055)) !important;
   border: none !important;
-  border-radius: 12px !important;
+  border-radius: var(--radius-sm, 6px) !important;
   padding: 10px 13px !important;
 }
 .def-root[data-surface='soft'] :is(span.pos, span.cefr, span.signpost) {
